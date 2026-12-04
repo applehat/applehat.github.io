@@ -95,7 +95,7 @@
   }
   timer = setInterval(tick, 1000); tick();
   document.getElementById("stay").onclick = function () {
-    clearInterval(timer); count.textContent = "Redirect paused."; fill.style.width = "0"; this.remove();
+    clearInterval(timer); count.textContent = "Redirect paused."; fill.parentNode.style.display = "none"; this.remove();
   };
 })();
 </script>
