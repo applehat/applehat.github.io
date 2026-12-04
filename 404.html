@@ -2,17 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found</title>
-<script>
-(function () {
-  var moved = { "TwiistOff": "https://infusionset.github.io/TwiistOff", "CassetteSpoof": "https://infusionset.github.io/CassetteSpoof" };
-  var parts = location.pathname.split("/");
-  var key = Object.keys(moved).find(function (k) { return (parts[1] || "").toLowerCase() === k.toLowerCase(); });
-  if (key) { location.replace(moved[key] + "/" + parts.slice(2).join("/") + location.search + location.hash); }
-})();
-</script>
+<meta name="robots" content="noindex">
+
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #e3e6ec;
+    --accent: #2f6fde; --accent-text: #ffffff; --track: #e8edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1218; --card: #181c25; --text: #e7eaf0; --muted: #9aa3b5; --line: #2a303d;
+            --accent: #6b9cff; --accent-text: #0f1218; --track: #232a38; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: grid; place-items: center; padding: 24px;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 32px 28px; box-shadow: 0 8px 30px rgba(0,0,0,.06);
+  }
+  .tag { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 22px; line-height: 1.3; margin: 6px 0 12px; }
+  p { margin: 0 0 16px; color: var(--muted); }
+  .dest {
+    display: block; padding: 10px 12px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 8px;
+    font: 14px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); word-break: break-all;
+    text-decoration: none;
+  }
+  .dest:hover { border-color: var(--accent); }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: var(--accent-text);
+    font-weight: 600; text-decoration: none;
+  }
+  .btn:focus-visible, .dest:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .link { color: var(--muted); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+  .bar { height: 4px; background: var(--track); border-radius: 2px; overflow: hidden; margin: 20px 0 0; }
+  .bar > span { display: block; height: 100%; width: 0; background: var(--accent); }
+  .note { font-size: 13px; margin: 10px 0 0; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 6px 0; }
+  li a { color: var(--accent); }
+</style>
 </head>
 <body>
-<p>Page not found. TwiistOff and CassetteSpoof now live at <a href="https://infusionset.github.io/TwiistOff/">infusionset.github.io/TwiistOff</a> and <a href="https://infusionset.github.io/CassetteSpoof/">infusionset.github.io/CassetteSpoof</a>.</p>
+<main class="card" id="card">
+  <div class="tag">Moved</div>
+  <h1 id="headline">This page has moved</h1>
+  <p id="lede">Projects that lived here now live in the InfusionSet organization:</p>
+  <ul id="list">
+    <li><a href="https://infusionset.github.io/TwiistOff/">TwiistOff documentation</a></li>
+    <li><a href="https://infusionset.github.io/CassetteSpoof/">The CassetteSpoof tool</a></li>
+  </ul>
+</main>
+<script>
+(function () {
+  var SITES = {
+    twiistoff:     { path: "TwiistOff",     what: "The TwiistOff documentation has moved", base: "https://infusionset.github.io/TwiistOff" },
+    cassettespoof: { path: "CassetteSpoof", what: "The CassetteSpoof tool has moved",      base: "https://infusionset.github.io/CassetteSpoof" }
+  };
+  var DELAY = 5;
+  var parts = location.pathname.split("/");
+  var site = SITES[(parts[1] || "").toLowerCase()];
+  if (!site) return;
+  var target = site.base + "/" + parts.slice(2).join("/") + location.search + location.hash;
+  document.title = site.what;
+  var card = document.getElementById("card");
+  card.innerHTML =
+    '<div class="tag">Moved</div>' +
+    '<h1></h1>' +
+    '<p>It now lives in the InfusionSet organization. Update your bookmarks and links to the new address:</p>' +
+    '<a class="dest" id="dest"></a>' +
+    '<div class="row"><a class="btn" id="go">Go now</a><button class="link" id="stay" type="button">Stay on this page</button></div>' +
+    '<div class="bar"><span id="fill"></span></div>' +
+    '<p class="note" id="count"></p>';
+  card.querySelector("h1").textContent = site.what;
+  var dest = document.getElementById("dest");
+  dest.href = target; dest.textContent = target.replace(/^https:\/\//, "");
+  document.getElementById("go").href = target;
+  var fill = document.getElementById("fill"), count = document.getElementById("count");
+  var left = DELAY, timer;
+  function tick() {
+    count.textContent = "Taking you there in " + left + " second" + (left === 1 ? "" : "s") + "…";
+    fill.style.transition = "width 1s linear";
+    fill.style.width = ((DELAY - left + 1) / DELAY * 100) + "%";
+    if (left-- <= 0) { clearInterval(timer); location.replace(target); }
+  }
+  timer = setInterval(tick, 1000); tick();
+  document.getElementById("stay").onclick = function () {
+    clearInterval(timer); count.textContent = "Redirect paused."; fill.style.width = "0"; this.remove();
+  };
+})();
+</script>
 </body>
 </html>
