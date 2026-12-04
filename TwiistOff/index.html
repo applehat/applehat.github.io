@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TwiistOff has moved</title>
+<meta http-equiv="refresh" content="0; url=https://infusionset.github.io/TwiistOff/">
+<link rel="canonical" href="https://infusionset.github.io/TwiistOff/">
+<script>
+(function () {
+  var moved = { "TwiistOff": "https://infusionset.github.io/TwiistOff", "CassetteSpoof": "https://infusionset.github.io/CassetteSpoof" };
+  var parts = location.pathname.split("/");
+  var key = Object.keys(moved).find(function (k) { return (parts[1] || "").toLowerCase() === k.toLowerCase(); });
+  if (key) { location.replace(moved[key] + "/" + parts.slice(2).join("/") + location.search + location.hash); }
+})();
+</script>
+</head>
+<body>
+<p>TwiistOff has moved to <a href="https://infusionset.github.io/TwiistOff/">infusionset.github.io/TwiistOff</a>.</p>
+</body>
+</html>

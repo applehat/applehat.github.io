@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page not found</title>
+<script>
+(function () {
+  var moved = { "TwiistOff": "https://infusionset.github.io/TwiistOff", "CassetteSpoof": "https://infusionset.github.io/CassetteSpoof" };
+  var parts = location.pathname.split("/");
+  var key = Object.keys(moved).find(function (k) { return (parts[1] || "").toLowerCase() === k.toLowerCase(); });
+  if (key) { location.replace(moved[key] + "/" + parts.slice(2).join("/") + location.search + location.hash); }
+})();
+</script>
+</head>
+<body>
+<p>Page not found. TwiistOff and CassetteSpoof now live at <a href="https://infusionset.github.io/TwiistOff/">infusionset.github.io/TwiistOff</a> and <a href="https://infusionset.github.io/CassetteSpoof/">infusionset.github.io/CassetteSpoof</a>.</p>
+</body>
+</html>
